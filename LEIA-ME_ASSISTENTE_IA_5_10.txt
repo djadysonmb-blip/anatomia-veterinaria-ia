@@ -1,0 +1,43 @@
+JOGO DE ANATOMIA VETERINARIA — EDICAO 5.10
+Assistente de duvidas preparado para Android e hospedagem HTTPS
+
+CORRECAO DO PROBLEMA
+A versao anterior chamava /api/ask como uma rota relativa. Quando o HTML era aberto diretamente no Android (endereco content://), nao existia um servidor nessa origem; por isso o navegador mostrava "Failed to fetch".
+Nesta versao o jogo identifica a abertura local e explica o que falta. O servidor tambem pode servir a pagina e a API pela MESMA origem HTTPS, que e a configuracao correta para celular.
+
+O QUE ESTA NO PACOTE
+- JOGO_ANATOMIA_VETERINARIA_EDICAO_5_10_ASSISTENTE_IA_ANDROID.html: jogo completo com interface de duvidas e diagnostico de conexao.
+- server.mjs: servidor Node que serve o jogo e encaminha as perguntas a API de IA.
+- package.json: comando de inicializacao.
+- Dockerfile: imagem pronta para um ambiente que aceite containers.
+- .env.example: modelo sem credencial.
+- iniciar_jogo_windows.bat: modo local no Windows.
+
+USO NO ANDROID (NECESSITA PUBLICACAO ONLINE)
+1. Um adulto responsavel deve publicar este pacote em um servidor HTTPS que execute Node.js 20+ ou Docker.
+2. Na configuracao privada do servidor, definir OPENAI_API_KEY com a credencial de API administrada pelo adulto. Definir tambem OPENAI_MODEL=gpt-6.2-sol, se desejar.
+3. O servidor deve iniciar com `npm start` (ou executar o Dockerfile). A plataforma fornece a porta via variavel PORT.
+4. Abrir no Android o endereco HTTPS do site publicado, por exemplo a pagina inicial do proprio servidor.
+5. Dentro do jogo, tocar em Area de duvidas > Verificar conexão. O status precisa indicar IA conectada.
+
+IMPORTANTE: nao basta abrir o HTML em Downloads/Arquivos. Esse caminho gera uma origem content:// e nao tem acesso ao servidor local do computador. O celular precisa abrir a URL HTTPS publicada pelo servidor.
+
+USO LOCAL NO WINDOWS
+1. Instalar Node.js 20+.
+2. Extrair o ZIP para uma pasta.
+3. Executar iniciar_jogo_windows.bat; ele cria .env na primeira execucao.
+4. O adulto responsavel configura a credencial em .env e executa o inicializador novamente.
+5. O navegador abre http://127.0.0.1:4173/; use esse endereco, nao abra o HTML diretamente.
+
+SEGURANCA E PRIVACIDADE
+- Nunca inserir credencial no HTML, no JavaScript do navegador ou em um arquivo enviado/publicado.
+- Configurar a credencial somente nos segredos/variaveis de ambiente do servidor, sob responsabilidade de um adulto.
+- O HTML e o endpoint /api/ask sao servidos pela mesma origem; nao e necessario habilitar CORS amplo.
+- O servidor aplica limite simples local de oito perguntas por minuto por conexao IP. Para uma implantacao publica com varios utilizadores, o responsavel deve adicionar autenticacao e limites de uso mais fortes.
+- O uso da API pode gerar cobranca separada. O adulto responsavel deve controlar acesso e limites de uso.
+- O historico fica em memoria na pagina enquanto aberta; as chamadas enviam store=false.
+
+TESTE DE SAUDE
+GET /healthz retorna o estado do servidor. GET /api/status informa se a credencial foi configurada, sem expor seu valor.
+
+O assistente prioriza as fichas do jogo, distingue complemento didatico e nao substitui livros, aulas ou avaliacao profissional veterinaria.
