@@ -1,0 +1,38 @@
+PROJETO — ANATOMIA VETERINÁRIA COM IA LOCAL (ANDROID + IPHONE)
+
+O QUE FOI ALTERADO
+- A interface da Área de dúvidas foi preservada.
+- A chamada ao servidor /api/ask foi removida do assistente.
+- O modelo de linguagem passa a ser executado no próprio navegador, usando WebLLM + WebGPU.
+- O jogo tenta primeiro Qwen2.5 1.5B quantizado; se não carregar, tenta Qwen2.5 0.5B.
+- As fichas da matéria escolhida continuam sendo recuperadas do banco já existente no HTML e enviadas como contexto interno ao modelo.
+- Foi criado um service worker para armazenar os arquivos da interface e um manifesto PWA.
+
+ARQUIVOS
+- index.html: jogo completo com o assistente local integrado.
+- manifest.webmanifest: configuração instalável da PWA.
+- sw.js: cache da interface do jogo.
+- icon.svg, icon-192.png, icon-512.png e apple-touch-icon.png: ícones da PWA.
+
+REQUISITOS E LIMITAÇÕES
+1. Publique ESTA PASTA em hospedagem HTTPS estática. O arquivo aberto diretamente em Downloads/Arquivos não permite iniciar o WebGPU.
+2. A primeira ativação precisa de internet para baixar o mecanismo e os pesos do modelo. A estimativa de memória gráfica é de cerca de 1,6 GB para o modelo principal e 945 MB para o modelo compacto; o download também é grande. O navegador pode precisar de memória adicional.
+3. Depois de baixado, o modelo fica no cache gerenciado pelo WebLLM e a geração de respostas é local. O service worker também tenta armazenar os módulos do mecanismo. Ainda assim, a abertura offline depende do navegador manter esses caches; se o navegador apagar os dados do site, será necessário conectar novamente para restaurá-los.
+4. O aparelho precisa ter WebGPU funcional. No iPhone, isso depende de versão recente do iOS/Safari e da compatibilidade específica do dispositivo; no Android, depende de navegador Chromium atualizado e GPU compatível. O jogo faz uma checagem inicial, mas o teste real de carregamento é a confirmação final.
+5. Sem API externa, não existe cobrança por pergunta nem limite mensal de chamadas. A velocidade, a qualidade e o tamanho das respostas ficam limitados ao modelo pequeno e ao hardware do aparelho.
+6. O projeto não envia as perguntas para um servidor de IA. O link HTTPS serve para entregar a aplicação e os arquivos do modelo na instalação inicial.
+
+PUBLICAÇÃO DE TESTE
+- Suba todos os arquivos desta pasta, mantendo-os juntos na raiz do site para uma hospedagem de site estático com HTTPS (por exemplo, GitHub Pages).
+- Abra o link publicado no navegador do celular.
+- Entre em “Área de dúvidas”.
+- Toque em “Ativar IA neste aparelho”.
+- Aguarde o download/carregamento terminar, sem fechar a página.
+- Faça uma pergunta simples, por exemplo: “Qual é a função do cerebelo?”
+
+INSTALAR NO CELULAR
+- Android: no Chrome, abra o site publicado e use “Instalar app” ou “Adicionar à tela inicial”.
+- iPhone: no Safari, abra o site publicado, toque em Compartilhar e depois em “Adicionar à Tela de Início”.
+
+OBSERVAÇÃO
+Esta é uma primeira integração técnica. É necessário validar o carregamento real em um Android e em um iPhone antes de declarar suporte universal. Se o aparelho não tiver WebGPU ou memória suficiente, o assistente local não poderá iniciar nele; isso não é resolvido apenas com alterações no HTML.
